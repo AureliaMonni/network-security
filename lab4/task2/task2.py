@@ -9,7 +9,6 @@ COMMAND_HANDLE = 0x0025
 LAST_SEEN_COUNTER = 372
 RESPONSE_TIMEOUT = 3.0
 
-# stato condiviso e thread-safe
 _state_lock = threading.Lock()
 _counter = LAST_SEEN_COUNTER
 _opcode = 0x01
