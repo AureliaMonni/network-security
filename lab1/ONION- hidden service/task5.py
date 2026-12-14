@@ -2,11 +2,9 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 
 class OnionRequestHandler(BaseHTTPRequestHandler):
-    """Handle HTTP requests for the onion service."""
     last_token: bytes = b""
 
     def do_GET(self) -> None:
-        """Return the home page or the most recently received token."""
         if self.path == "/":
             body = b"Onion service is running\n"
         elif self.path == "/claim":
@@ -22,7 +20,6 @@ class OnionRequestHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self) -> None:
-        """Store the token received in the request body."""
         if self.path != "/claim":
             self.send_error(404)
             return

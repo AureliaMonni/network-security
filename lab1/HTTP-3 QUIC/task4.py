@@ -10,12 +10,6 @@ from aioquic.h3.connection import H3Connection, H3_ALPN
 from aioquic.h3.events import HeadersReceived, DataReceived
 from aioquic.quic.configuration import QuicConfiguration
 from aioquic.quic.events import ProtocolNegotiated
-
-
-# ============================================================
-# CONFIGURATION
-# ============================================================
-
 HOST = "0.0.0.0"
 PORT = 4433
 
@@ -24,20 +18,11 @@ BASE_DIR = Path(__file__).resolve().parent
 SERVER_CERT = BASE_DIR / "server.crt"
 SERVER_KEY = BASE_DIR / "server.key"
 
-
-# ============================================================
-# HTTPS / HTTP/1.1 SERVER - TCP 4433
-# ============================================================
-
 class HTTPSRequestHandler(BaseHTTPRequestHandler):
 
     protocol_version = "HTTP/1.1"
 
     def do_GET(self):
-
-        # ----------------------------------------------------
-        # GET /
-        # ----------------------------------------------------
         if self.path == "/":
 
             body = b""
@@ -49,9 +34,6 @@ class HTTPSRequestHandler(BaseHTTPRequestHandler):
 
             return
 
-        # ----------------------------------------------------
-        # GET /proto
-        # ----------------------------------------------------
         if self.path == "/proto":
 
             body = b"HTTP/1.1"
@@ -70,10 +52,6 @@ class HTTPSRequestHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_POST(self):
-
-        # ----------------------------------------------------
-        # POST /hash
-        # ----------------------------------------------------
         if self.path != "/hash":
 
             self.send_response(404)
@@ -127,10 +105,6 @@ def start_https_server():
     server.serve_forever()
 
 
-# ============================================================
-# HTTP/3 SERVER - QUIC / UDP 4433
-# ============================================================
-
 class HTTP3Protocol(QuicConnectionProtocol):
 
     def __init__(self, *args, **kwargs):
@@ -139,28 +113,21 @@ class HTTP3Protocol(QuicConnectionProtocol):
 
         self.http = None
 
-        # Separate state for every concurrent HTTP/3 stream.
         self.requests = {}
 
     def quic_event_received(self, event):
 
-        # HTTP/3 was negotiated through ALPN.
         if isinstance(event, ProtocolNegotiated):
 
             if event.alpn_protocol in H3_ALPN:
                 self.http = H3Connection(self._quic)
 
-        # Pass QUIC events to the HTTP/3 layer.
         if self.http is not None:
 
             for http_event in self.http.handle_event(event):
                 self.handle_http_event(http_event)
 
     def handle_http_event(self, event):
-
-        # ----------------------------------------------------
-        # Request headers
-        # ----------------------------------------------------
         if isinstance(event, HeadersReceived):
 
             headers = dict(event.headers)
@@ -181,13 +148,9 @@ class HTTP3Protocol(QuicConnectionProtocol):
                 "body": bytearray(),
             }
 
-            # GET requests may finish together with the headers.
             if event.stream_ended:
                 self.process_request(event.stream_id)
 
-        # ----------------------------------------------------
-        # Request body
-        # ----------------------------------------------------
         elif isinstance(event, DataReceived):
 
             request = self.requests.get(
@@ -210,9 +173,6 @@ class HTTP3Protocol(QuicConnectionProtocol):
         path = request["path"]
         body = bytes(request["body"])
 
-        # ----------------------------------------------------
-        # GET /
-        # ----------------------------------------------------
         if method == "GET" and path == "/":
 
             self.send_response(
@@ -221,9 +181,6 @@ class HTTP3Protocol(QuicConnectionProtocol):
                 b""
             )
 
-        # ----------------------------------------------------
-        # GET /proto
-        # ----------------------------------------------------
         elif method == "GET" and path == "/proto":
 
             self.send_response(
@@ -232,9 +189,6 @@ class HTTP3Protocol(QuicConnectionProtocol):
                 b"HTTP/3"
             )
 
-        # ----------------------------------------------------
-        # POST /hash
-        # ----------------------------------------------------
         elif method == "POST" and path == "/hash":
 
             digest = hashlib.sha256(
@@ -247,9 +201,6 @@ class HTTP3Protocol(QuicConnectionProtocol):
                 digest
             )
 
-        # ----------------------------------------------------
-        # Unknown route
-        # ----------------------------------------------------
         else:
 
             self.send_response(
@@ -319,17 +270,11 @@ async def start_http3_server():
 
     print("HTTP/3 QUIC server listening on UDP 4433")
 
-    # Keep the asyncio event loop alive.
     await asyncio.Future()
 
 
-# ============================================================
-# MAIN
-# ============================================================
-
 if __name__ == "__main__":
 
-    # TCP HTTPS server in a separate thread.
     https_thread = threading.Thread(
         target=start_https_server,
         daemon=True
@@ -337,5 +282,4 @@ if __name__ == "__main__":
 
     https_thread.start()
 
-    # QUIC HTTP/3 server on the main asyncio event loop.
     asyncio.run(start_http3_server())
