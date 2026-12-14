@@ -76,4 +76,6 @@ I then focused on POST requests:
 
 The decrypted packet contained a POST /api/notes request sent to intranet.acme.test, revealing the flag:
 
-netsec{e9ba37fb48a7eaa6e850bfdb7d40e2dc}
+```text
+    netsec{e9ba37fb48a7eaa6e850bfdb7d40e2dc}
+```

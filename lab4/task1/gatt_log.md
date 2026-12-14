@@ -47,7 +47,7 @@ The filter returned 74 notifications. In my Python script, I extracted the seque
 Five notifications repeated fragments I had already received. This left 69 distinct fragments, numbered 0 to 68 with no gaps. I joined them in sequence order and decoded the resulting text.
 
 ## Finding the flag
-The flag was split across four fragments. Frame 255 ended with net, frame 259 started with sec{, and frames 260 and 261 contained the rest of the flag. After reassembling fragments 34 to 37, I could read the full flag.
+The flag was found in the Python script and is the following:
 
 ```text
     netsec{4d57819b02e49911aa57900bb9acbd69}

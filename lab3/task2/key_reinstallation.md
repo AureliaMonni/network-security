@@ -1,11 +1,11 @@
-# Task 2 - key reinstallation
+# Task 2 - Key reinstallation
 
 ## Handshake analysis
 First af all, I used this filter in Wireshark to indentify the WPA2 four-way handshakes:
 ```text
     eapol
 ```
-The capture shows two complete handshakes. I focused on the second one involving the client Apple_06:57:69, because message 3 appears again at frame 270, about 15 seconds after the original handshake ; so I compare frames 88 and 270, they have the same ANonce and the Replay Counter changes from 2 to 3. 
+The capture shows two complete handshakes. I focused on the second one involving the client Apple_06:57:69, because message 3 appears again at frame 270, about 15 seconds after the original handshake; so I compare frames 88 and 270, they have the same ANonce and the Replay Counter changes from 2 to 3. 
 This suggests an attempt to reinstall the same encryption key.
 
 ![eapol.png](images/eapol.png)
@@ -24,8 +24,6 @@ The first condition is about the frames transmitted by the client using its MAC 
 I added the CCMP Ext. Initialization vector field as a column and sorted the packets by PN and many PN values appears more than once, both before and after the repeated message 3.
 
 ![img_2.png](images/img_2.png)
-
-![img_3.png](images/img_3.png)
 
 ![img_4.png](images/img_4.png)
 

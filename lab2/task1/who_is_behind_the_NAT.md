@@ -1,4 +1,4 @@
-# Task 1 - who is behind the net
+# Task 1 - Who is behind the NAT
 
 ## Identifying the administrator login
 
@@ -7,7 +7,7 @@ http.request.method == "POST" && http.request.uri == "/admin/login"
 ```
 Through this filter I selects HTTP request that use post method and target the /admin/login endpoint.
 I used it to locate the administrator's login request, which is the starting point for identifying the other connections made by the same PC.
-I found the request at the frame 2044, with soorce IP 198.51.100.7 and TCP source port 31884.
+I found the request at the frame 2044, with source IP 198.51.100.7 and TCP source port 31884.
 
 ![img.png](imagines/img1.png)
 
@@ -26,7 +26,7 @@ The corresponding SYN was found at the frame 2041.
 I analyzed this packet because the initial SYN contains TCP parameters that can be used to build a fingerprint of the originating device.
 
 ## Identifying connections with the same TCP fingerprint
-The next filter used, searches for initial SYN packets whose TCP parameters match those observed in the administrator's SYN.
+The next filter used searches for initial SYN packets whose TCP parameters match those observed in the administrator's SYN.
 The filter uses these parameters:
 - Source IP (198.51.100.7).
 - TTL (63): the observed IP Time to Live value.
@@ -117,7 +117,6 @@ After extracting the X-Trace values, I ordered the eight unique fragments accord
 8: 444138
 
 I concatenated the fragments in ascending order to obtain the required 48-character hexadecimal token.
-
 
 ```text
 netsec{1ff7eed909a9bc3e0afccc38876717046dd82e0b06444138}
