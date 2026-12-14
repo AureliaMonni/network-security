@@ -1,13 +1,11 @@
 import socket
 import threading
 
-
 HOST = "0.0.0.0"
 PORT = 9001
 
 store = {}
 store_lock = threading.Lock()
-
 
 def process_command(line):
     if line == "PING":
@@ -47,7 +45,6 @@ def process_command(line):
         return "NOT_FOUND"
 
     return "ERR"
-
 
 def handle_client(client_socket):
     buffer = b""
